@@ -1,11 +1,11 @@
 cask "sparkdot" do
   version "1.3.0"
-  sha256 "3b8a85056c8a15ebde774f6601358e15ab88b7d37a1c72d066923dacbe2d3ee4"
+  sha256 "407c41e8a1254771fe952270e3f7eda54559a7d289f7478e7d94060a15d3ee43"
 
   url "https://github.com/leeue14/SparkDot/releases/download/v#{version}/SparkDot-v#{version}-universal.dmg"
   name "SparkDot"
   name "闪点"
-  desc "Pure native Swift macOS Finder right-click, freeze screenshot/OCR/translate, window tiling & optional AI companion"
+  desc "Finder right-click, freeze screenshot, OCR, translation and window tiling"
   homepage "https://leeue14.github.io/SparkDot/"
 
   livecheck do
