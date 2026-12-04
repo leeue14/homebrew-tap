@@ -20,15 +20,8 @@ cask "menuspark" do
   postflight_steps do
     run "/usr/bin/xattr",
         args:         ["-cr", "{{appdir}}/MenuSpark.app"],
-        must_succeed: false
-    if_path_exists "MenuSpark.app/Contents/PlugIns/MenuSparkFinderSync.appex", base: :appdir do
-      run "/usr/bin/pluginkit",
-          args:         ["-a", "{{appdir}}/MenuSpark.app/Contents/PlugIns/MenuSparkFinderSync.appex"],
-          must_succeed: false
-      run "/usr/bin/pluginkit",
-          args:         ["-e", "use", "-i", "io.github.menuspark.MenuSpark.FinderSync"],
-          must_succeed: false
-    end
+        must_succeed: false,
+        print_stderr: false
   end
 
   uninstall quit: "io.github.menuspark.MenuSpark"
