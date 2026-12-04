@@ -13,25 +13,21 @@ cask "menuspark" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "MenuSpark.app"
 
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-cr", "#{appdir}/MenuSpark.app"],
-                   sudo: false,
-                   must_succeed: false
-    appex = "#{appdir}/MenuSpark.app/Contents/PlugIns/MenuSparkFinderSync.appex"
-    if File.exist?(appex)
-      system_command "/usr/bin/pluginkit",
-                     args: ["-a", appex],
-                     sudo: false,
-                     must_succeed: false
-      system_command "/usr/bin/pluginkit",
-                     args: ["-e", "use", "-i", "io.github.menuspark.MenuSpark.FinderSync"],
-                     sudo: false,
-                     must_succeed: false
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-cr", "{{appdir}}/MenuSpark.app"],
+        must_succeed: false
+    if_path_exists "MenuSpark.app/Contents/PlugIns/MenuSparkFinderSync.appex", base: :appdir do
+      run "/usr/bin/pluginkit",
+          args:         ["-a", "{{appdir}}/MenuSpark.app/Contents/PlugIns/MenuSparkFinderSync.appex"],
+          must_succeed: false
+      run "/usr/bin/pluginkit",
+          args:         ["-e", "use", "-i", "io.github.menuspark.MenuSpark.FinderSync"],
+          must_succeed: false
     end
   end
 
