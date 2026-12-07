@@ -1,6 +1,6 @@
 cask "sparkdot" do
-  version "1.3.1"
-  sha256 "05f62bb63ff414affac6f7d537e7c480cc8c890fe5a19574ed7681df478cb68d"
+  version "1.3.2"
+  sha256 "ac70fd3b26000d757f61b62748aa6651b6ec2cb0daa4d56417209ede39c13830"
 
   url "https://github.com/leeue14/SparkDot/releases/download/v#{version}/SparkDot-v#{version}-universal.dmg"
   name "SparkDot"
@@ -18,8 +18,24 @@ cask "sparkdot" do
   app "SparkDot.app"
 
   postflight_steps do
+    run "/usr/bin/pkill",
+        args:         ["-x", "SparkDot"],
+        must_succeed: false,
+        print_stderr: false
+    run "/usr/bin/pkill",
+        args:         ["-x", "SparkDotFinderSync"],
+        must_succeed: false,
+        print_stderr: false
     run "/usr/bin/xattr",
         args:         ["-cr", "{{appdir}}/SparkDot.app"],
+        must_succeed: false,
+        print_stderr: false
+    run "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+        args:         ["-f", "{{appdir}}/SparkDot.app"],
+        must_succeed: false,
+        print_stderr: false
+    run "/usr/bin/open",
+        args:         ["-a", "{{appdir}}/SparkDot.app"],
         must_succeed: false,
         print_stderr: false
   end
@@ -34,9 +50,7 @@ cask "sparkdot" do
   ]
 
   caveats <<~EOS
-    SparkDot (闪点) has been installed and its quarantine attribute cleared automatically.
-    Launch it from Applications or run:
-      open -a SparkDot
+    SparkDot (闪点) has been installed, launched, and its Finder extension registered automatically.
 
     If the Finder context menu does not appear immediately, enable SparkDot under:
       System Settings → General → Login Items & Extensions → Finder Extensions
