@@ -1,6 +1,6 @@
 cask "sparkdot" do
-  version "1.3.2"
-  sha256 "ac70fd3b26000d757f61b62748aa6651b6ec2cb0daa4d56417209ede39c13830"
+  version "1.3.3"
+  sha256 "615a052722726d1452c2196817dd6bc36a7e54d83b530555052ed3204a6ce0bd"
 
   url "https://github.com/leeue14/SparkDot/releases/download/v#{version}/SparkDot-v#{version}-universal.dmg"
   name "SparkDot"
@@ -17,38 +17,24 @@ cask "sparkdot" do
 
   app "SparkDot.app"
 
-  preflight do
-    system_command "/usr/bin/pkill",
-                   args:         ["-x", "SparkDot"],
-                   must_succeed: false,
-                   print_stderr: false
-    system_command "/usr/bin/pkill",
-                   args:         ["-x", "SparkDotFinderSync"],
-                   must_succeed: false,
-                   print_stderr: false
+  # 装之前先退出旧的闪点，免得覆盖正在运行的程序
+  preflight_steps do
+    terminate_process "SparkDot"
+    terminate_process "SparkDotFinderSync"
   end
 
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args:         ["-cr", "#{appdir}/SparkDot.app"],
-                   must_succeed: false,
-                   print_stderr: false
-    system_command "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
-                   args:         ["-f", "#{appdir}/SparkDot.app"],
-                   must_succeed: false,
-                   print_stderr: false
-    system_command "/usr/bin/pluginkit",
-                   args:         ["-a", "#{appdir}/SparkDot.app/Contents/PlugIns/SparkDotFinderSync.appex"],
-                   must_succeed: false,
-                   print_stderr: false
-    system_command "/usr/bin/pluginkit",
-                   args:         ["-e", "use", "-i", "io.github.leeue14.SparkDot.FinderSync"],
-                   must_succeed: false,
-                   print_stderr: false
-    system_command "/usr/bin/open",
-                   args:         ["-a", "#{appdir}/SparkDot.app"],
-                   must_succeed: false,
-                   print_stderr: false
+  # 装完清掉下载隔离标记，再把闪点打开。
+  # 访达扩展的登记（lsregister、pluginkit）由闪点启动时自己完成，
+  # 这两步在 Homebrew 的沙箱里会被拦住，所以不放在这里。
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-cr", "{{appdir}}/SparkDot.app"],
+        must_succeed: false,
+        print_stderr: false
+    run "/usr/bin/open",
+        args:         ["-a", "{{appdir}}/SparkDot.app"],
+        must_succeed: false,
+        print_stderr: false
   end
 
   uninstall quit: "io.github.leeue14.SparkDot"
@@ -61,9 +47,10 @@ cask "sparkdot" do
   ]
 
   caveats <<~EOS
-    SparkDot (闪点) has been installed, launched, and its Finder extension registered automatically.
+    Open SparkDot (闪点) once after installing or upgrading.
+    It registers its Finder extension on launch, then the right-click menu comes back.
 
-    If the Finder context menu does not appear immediately, enable SparkDot under:
+    If the Finder context menu still does not appear, enable SparkDot under:
       System Settings → General → Login Items & Extensions → Finder Extensions
   EOS
 end
