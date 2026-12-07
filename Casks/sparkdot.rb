@@ -17,27 +17,38 @@ cask "sparkdot" do
 
   app "SparkDot.app"
 
-  postflight_steps do
-    run "/usr/bin/pkill",
-        args:         ["-x", "SparkDot"],
-        must_succeed: false,
-        print_stderr: false
-    run "/usr/bin/pkill",
-        args:         ["-x", "SparkDotFinderSync"],
-        must_succeed: false,
-        print_stderr: false
-    run "/usr/bin/xattr",
-        args:         ["-cr", "{{appdir}}/SparkDot.app"],
-        must_succeed: false,
-        print_stderr: false
-    run "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
-        args:         ["-f", "{{appdir}}/SparkDot.app"],
-        must_succeed: false,
-        print_stderr: false
-    run "/usr/bin/open",
-        args:         ["-a", "{{appdir}}/SparkDot.app"],
-        must_succeed: false,
-        print_stderr: false
+  preflight do
+    system_command "/usr/bin/pkill",
+                   args:         ["-x", "SparkDot"],
+                   must_succeed: false,
+                   print_stderr: false
+    system_command "/usr/bin/pkill",
+                   args:         ["-x", "SparkDotFinderSync"],
+                   must_succeed: false,
+                   print_stderr: false
+  end
+
+  postflight do
+    system_command "/usr/bin/xattr",
+                   args:         ["-cr", "#{appdir}/SparkDot.app"],
+                   must_succeed: false,
+                   print_stderr: false
+    system_command "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister",
+                   args:         ["-f", "#{appdir}/SparkDot.app"],
+                   must_succeed: false,
+                   print_stderr: false
+    system_command "/usr/bin/pluginkit",
+                   args:         ["-a", "#{appdir}/SparkDot.app/Contents/PlugIns/SparkDotFinderSync.appex"],
+                   must_succeed: false,
+                   print_stderr: false
+    system_command "/usr/bin/pluginkit",
+                   args:         ["-e", "use", "-i", "io.github.leeue14.SparkDot.FinderSync"],
+                   must_succeed: false,
+                   print_stderr: false
+    system_command "/usr/bin/open",
+                   args:         ["-a", "#{appdir}/SparkDot.app"],
+                   must_succeed: false,
+                   print_stderr: false
   end
 
   uninstall quit: "io.github.leeue14.SparkDot"
