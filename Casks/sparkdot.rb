@@ -1,6 +1,6 @@
 cask "sparkdot" do
-  version "1.3.8"
-  sha256 "7ee16801920afad75eda2dfd6f6bf1c21ba81d8eccc0333a83c55b40336024d2"
+  version "1.3.9"
+  sha256 "a863129c0feecd9a9ee68ddb1877b16bbcc2c45d0407ae312c85162c1944f228"
 
   url "https://github.com/leeue14/SparkDot/releases/download/v#{version}/SparkDot-v#{version}-universal.dmg"
   name "SparkDot"
